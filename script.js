@@ -14,8 +14,8 @@ const analyzeButton = document.querySelector(".analyze-button");
 
 const resultsCard = document.querySelector(".results-card");
 const resultItem = document.querySelector(".result-item");
-const resultStatus = document.querySelector(".result-status");
-const resultMessage = document.querySelector(".result-message");
+const resultStatus = document.querySelector(".results-status");
+const resultMessage = document.querySelector(".results-message");
 
 canvas.style.display = "none"; 
 let cameraStream; 

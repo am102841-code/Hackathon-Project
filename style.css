@@ -91,7 +91,7 @@ button:hover {
     } 
 } 
 
-.status-card {
+.results-card {
     display: none;
     width: 400px;
     max-width: 90%;
