@@ -1,5 +1,23 @@
 // Javascript Code File 
 
+const MODEL_URL = "https://teachablemachine.withgoogle.com/models/NKJQTU1lu/";
+// store the link to the trained model 
+
+let model;
+
+async function loadModel() {
+    model = await tmImage.load(
+        MODEL_URL + "model.json",
+        MODEL_URL + "metadata.json"
+    );
+
+    document.querySelector("#ai-status").textContent = "AI Model Loaded!";
+}
+
+loadModel();
+
+loadModel();
+
 console.log("RecycleRight is running!");
 
 // Variables 
