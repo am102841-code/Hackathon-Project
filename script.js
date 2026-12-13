@@ -1,3 +1,4 @@
+
 // Javascript Code File 
 
 const MODEL_URL = "https://teachablemachine.withgoogle.com/models/NKJQTU1lu/";
@@ -13,8 +14,6 @@ async function loadModel() {
 
     document.querySelector("#ai-status").textContent = "AI Model Loaded!";
 }
-
-loadModel();
 
 loadModel();
 
@@ -150,50 +149,99 @@ retakeButton.addEventListener("click", function() {
 
 // analyzeButton
 
-analyzeButton.addEventListener("click", function() {
+analyzeButton.addEventListener("click", async function() {
 
-    if (photoTaken == false) {
+    if (photoTaken === false) {
         heading1.textContent = "No photo"; 
         paragraphs[0].textContent = "Please take a photo before analyzing"; 
         alert("No photo. Please take a photo before analyzing");
         return; 
     }
 
-    let item = itemInput.value.trim().toLowerCase();
+    if (model === undefined) {
+        heading1.textContent = "AI Model Loading...";
+        paragraphs[0].textContent = "Please wait for the AI model.";
+        return;
+    }
 
     heading1.textContent = "Analyzing your item..."; 
-    paragraphs[0].textContent = "Checking the photo for recyclable"; 
+    paragraphs[0].textContent = "AI is examining your photo.";
     paragraphs[1].textContent = "Please wait...";
 
+    try {
 
-    setTimeout(function () {
+        // Ask Teachable Machine to analyze the captured photo
+        const predictions = await model.predict(canvas);
 
-        if (Info[item] !== undefined) {
+        // Find the prediction with the highest confidence
+        const bestPrediction = predictions.reduce(function(best, current) {
+            return current.probability > best.probability ? current : best;
+        });
 
-            resultsCard.style.display = "block";
+        const predictedClass = bestPrediction.className.toLowerCase();
+
+        // Match the AI's prediction to our recycling categories
+        let item = "";
+
+        if (predictedClass.includes("plastic")) {
+            item = "plastic";
+        } else if (predictedClass.includes("paper") || predictedClass.includes("cardboard")) {
+            item = "paper";
+        } else if (predictedClass.includes("metal")) {
+            item = "metal";
+        } else if (predictedClass.includes("glass")) {
+            item = "glass";
+        }
+
+        resultsCard.style.display = "block";
+
+        if (item !== "" && bestPrediction.probability >= 0.60) {
 
             resultItem.textContent = "Item: " + item;
-
-            if (Info[item].recyclable === true) {
-                resultStatus.textContent = "Status: Recyclable";
-            } else {
-                resultStatus.textContent = "Status: Not Recyclable";
-            }
+            resultStatus.textContent = "AI Confidence: " +
+                (bestPrediction.probability * 100).toFixed(1) + "%";
 
             resultMessage.textContent = Info[item].message;
 
             heading1.textContent = "Analysis Complete!";
-            paragraphs[0].textContent = "Your item has been analyzed.";
-            paragraphs[1].textContent = "See the recycling information below.";
+            paragraphs[0].textContent = "Your photo has been analyzed.";
+            paragraphs[1].textContent = "Check the results below.";
 
         } else {
 
-            heading1.textContent = "Unknown Item"; 
-            paragraphs[0].textContent = "Please scan the item again.";
-            paragraphs[1].textContent = "We could not find recycling information for this item.";
+            resultItem.textContent = "Item: Uncertain";
+            resultStatus.textContent = "AI could not confidently identify this material.";
+            resultMessage.textContent = "Try taking another photo with the item clearly visible.";
+
+            heading1.textContent = "Unable to Identify Item";
+            paragraphs[0].textContent = "Try scanning again.";
+            paragraphs[1].textContent = "We could not confidently identify this material.";
 
         }
 
-    }, 2000); 
+    } catch (error) {
+
+        heading1.textContent = "Analysis Error";
+        paragraphs[0].textContent = "Something went wrong while analyzing your photo.";
+        paragraphs[1].textContent = "Please try again.";
+
+        console.error(error);
+    }
 
 });
+
+
+// Test connection to Flask backend
+async function testBackend() {
+    try {
+        const response = await fetch("http://127.0.0.1:5000/test-website");
+        const message = await response.text();
+
+        heading1.textContent = message; 
+
+    } catch (error) {
+        console.error("Backend connection failed:", error);
+    }
+}
+
+testBackend();
